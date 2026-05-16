@@ -1,4 +1,4 @@
-# ThesisHub — Thesis Progress Website
+# Triscope Metrics PH — Thesis Progress Website
 
 A professional, corporate-style PHP website for presenting and tracking thesis research progress.
 
