@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://www.rtu.edu.ph/card/wp-content/uploads/2021/10/Rizal_Technological_University.png"
+    />
+    <title>Thesis Project Progress — Dashboard</title>
+    <style>
+      :root {
+        --bg: #f6f8fb;
+        --card: #ffffff;
+        --muted: #6b7280;
+        --accent: #2563eb;
+        --accent-2: #06b6d4;
+        --success: #10b981;
+        --danger: #ef4444;
+        --radius: 12px;
+        --shadow: 0 6px 18px rgba(18, 38, 63, 0.08);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 30px;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, Arial, sans-serif;
+        color: #0f172a;
+        line-height: 1.6;
+        background: radial-gradient(
+            circle at top left,
+            rgba(37, 99, 235, 0.12),
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at bottom right,
+            rgba(6, 182, 212, 0.12),
+            transparent 70%
+          ),
+          linear-gradient(180deg, var(--bg), #eef3fb 60%);
+        background-attachment: fixed; /* keeps gradient stable on scroll */
+        position: relative;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Layout */
+      .container {
+        max-width: 1350px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 24px;
+      }
+
+      .project-card {
+        background: linear-gradient(180deg, var(--card), #fbfdff);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 150%;
+      }
+
+      .project-title h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+
+      .project-meta p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .small-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .badge {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 12px;
+      }
+
+      .main {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        width: 100%;
+        margin-left: 155px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 10px;
+        padding: 16px;
+        box-shadow: var(--shadow);
+      }
+
+      .progress-number p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      /* Tasks */
+      .tasks {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .task {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .task .check {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 2px solid #e6eefc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+
+      .task .check.checked {
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        color: white;
+        border: none;
+      }
+
+      .task .title {
+        font-weight: 600;
+      }
+
+      .task .subtitle {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* Timeline */
+      .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .milestone {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-top: 6px;
+        background: #e2e8f0;
+        flex-shrink: 0;
+      }
+
+      .milestone h4 {
+        margin: 0;
+        font-size: 14px;
+      }
+
+      .milestone p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* Responsive */
+      @media (max-width: 980px) {
+        .container {
+          grid-template-columns: 1fr;
+        }
+        .project-card {
+          width: 100%;
+        }
+        .main {
+          margin-left: 0;
+        }
+        .small-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 12px;
+        }
+        .project-card {
+          width: 100%;
+        }
+        .main {
+          margin-left: 0;
+        }
+        .progress-circle {
+          width: 80px;
+          height: 80px;
+        }
+        .progress-number h3 {
+          font-size: 16px;
+        }
+      }
+
+      /* Reduce overall width and center */
+      /* Widen overall container and center */
+      .video-gallery {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 5px 20px 20px; /* adds side spacing */
+      }
+
+      /* Grid styling */
+      .video-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+      }
+
+      /* Video styling */
+      .video-grid video {
+        width: 100%;
+        border-radius: 10px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Caption styling */
+      .video-caption {
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Sidebar -->
+      <aside class="project-card">
+        <div class="project-title">
+          <div class="project-meta">
+            <h1>
+              Thesis: Experimental Investigation of Performance Degradation,
+              Loss Mechanisms, and Efficiency Decline in Commercially Available
+              Solar Panels Under Operational Load Conditions
+            </h1>
+            <p>
+              Team: Jonel S. Vidania (Lead) • Rizal Technological University
+            </p>
+          </div>
+        </div>
+
+        <div class="small-row">
+          <div>
+            <div class="muted">Professor</div>
+            <div><strong>Dr. Wilfredo Timajo</strong></div>
+          </div>
+          <div>
+            <div class="muted">Adviser</div>
+            <div><strong>Instr. Jefferey Aquino</strong></div>
+          </div>
+          <div>
+            <div class="muted">Deadline</div>
+            <div><strong>Dec 15, 2025</strong></div>
+          </div>
+        </div>
+
+        <h3 style="margin: 12px 0 0">Members:</h3>
+        <ul
+          style="
+            margin: 0;
+            padding-left: 20px;
+            color: var(--muted);
+            font-size: 13px;
+          "
+        >
+          <li>Jonel S. Vidania (Lead)</li>
+          <li>Mico Formanes</li>
+          <li>Jefferey Andrade</li>
+          <li>Andrei Buesing</li>
+          <li>Kristel Dela Cerna</li>
+        </ul>
+
+        <h4 style="margin: 12px 0 0">Status:</h4>
+        <div class="small-row">
+          <div class="badge">In Progress</div>
+          <div class="muted" style="font-size: 12px">
+            Last updated: Sept 11, 2025
+          </div>
+        </div>
+
+        <hr
+          style="border: none; border-top: 1px solid #eef2f7; margin: 12px 0"
+        />
+
+        <div>
+          <div class="muted">Quick Stats</div>
+          <div style="display: flex; gap: 8px; margin-top: 8px">
+            <div style="flex: 1" class="card">
+              <div style="font-size: 12px; color: var(--muted)">Overall</div>
+              <div style="font-weight: 700; font-size: 18px">55%</div>
+            </div>
+            <div style="flex: 1" class="card">
+              <div style="font-size: 12px; color: var(--muted)">Completed</div>
+              <div style="font-weight: 700; font-size: 18px">2 / 8</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px">
+          <div class="muted">Next Milestone</div>
+          <div style="font-weight: 700; margin-top: 6px">
+            Building a simulation structure
+          </div>
+          <div class="muted" style="margin-top: 6px; font-size: 12px">
+            Due in 15 days
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+        <h2 style="margin: 0 0 0px">Thesis Progress Dashboard</h2>
+
+        <div class="grid-3">
+          <!-- Progress -->
+          <div class="card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <div>
+                <div class="muted">Project Progress</div>
+                <div style="font-weight: 700">
+                  Overall progress of the thesis
+                </div>
+              </div>
+              <!-- Replaced circle with simple text -->
+              <div style="text-align: center">
+                <h3 style="margin: 0; font-size: 20px">55%</h3>
+                <p style="margin: 0; color: var(--muted); font-size: 12px">
+                  On track
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- This Week -->
+          <div class="card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <div>
+                <div class="muted">This Week</div>
+                <div style="font-weight: 700">Milestones & Tasks</div>
+              </div>
+              <div style="text-align: right">
+                <div class="muted">Active</div>
+                <div style="font-weight: 700">3</div>
+              </div>
+            </div>
+            <hr
+              style="
+                border: none;
+                border-top: 1px solid #eef2f7;
+                margin: 12px 0;
+              "
+            />
+            <div class="timeline">
+              <div class="milestone">
+                <div class="dot" style="background: #f59e0b"></div>
+                <div><h4>Purchasing of Equipment</h4></div>
+              </div>
+              <div class="milestone">
+                <div class="dot"></div>
+                <div><h4>Revision of Chapter 2</h4></div>
+              </div>
+              <div class="milestone">
+                <div class="dot"></div>
+                <div><h4>Consultaion with Adviser</h4></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="card">
+            <div>
+              <div class="muted">Project Info</div>
+              <div style="font-weight: 700; margin-top: 6px">
+                Real-World Solar Degradation
+              </div>
+              <p class="muted" style="margin-top: 10px">
+                This thesis explores how commercially available monocrystalline
+                solar panels perform under low-irradiance conditions typical of
+                urban environments like Metro Manila.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasks -->
+        <section class="card">
+          <h3>Tasks & Phases</h3>
+          <div class="tasks">
+            <div class="task">
+              <div class="check checked">✓</div>
+              <div>
+                <div class="title">Draft proposal document</div>
+                <div class="subtitle">100% complete</div>
+              </div>
+            </div>
+            <div class="task">
+              <div class="check checked">✓</div>
+              <div>
+                <div class="title">Literature review notes</div>
+                <div class="subtitle">100% complete</div>
+              </div>
+            </div>
+            <div class="task">
+              <div class="check checked">✓</div>
+              <div>
+                <div class="title">System architecture & diagrams</div>
+                <div class="subtitle">40% complete</div>
+              </div>
+            </div>
+            <div class="task">
+              <div class="check"></div>
+              <div>
+                <div class="title">Prototype database schema</div>
+                <div class="subtitle">10% complete</div>
+              </div>
+            </div>
+            <div class="task">
+              <div class="check"></div>
+              <div>
+                <div class="title">Frontend mockups</div>
+                <div class="subtitle">30% complete</div>
+              </div>
+            </div>
+            <div class="task">
+              <div class="check"></div>
+              <div>
+                <div class="title">Collect sample data</div>
+                <div class="subtitle">0% complete</div>
+              </div>
+            </div>
+            <div class="task">
+              <div class="check"></div>
+              <div>
+                <div class="title">Testing scripts & QA</div>
+                <div class="subtitle">0% complete</div>
+              </div>
+            </div>
+            <div class="task">
+              <div class="check"></div>
+              <div>
+                <div class="title">Prepare defense slides</div>
+                <div class="subtitle">0% complete</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Timeline -->
+        <section class="card">
+          <h3>Project Timeline</h3>
+          <div class="timeline">
+            <div class="milestone">
+              <div class="dot" style="background: #f59e0b"></div>
+              <div>
+                <h4>Proposal Preparation • 2025-09-30</h4>
+                <p>In progress</p>
+              </div>
+            </div>
+            <div class="milestone">
+              <div class="dot"></div>
+              <div>
+                <h4>Proposal Defense • 2025-10-15</h4>
+                <p>Pending</p>
+              </div>
+            </div>
+            <div class="milestone">
+              <div class="dot"></div>
+              <div>
+                <h4>Literature Review • 2025-11-10</h4>
+                <p>Pending</p>
+              </div>
+            </div>
+            <div class="milestone">
+              <div class="dot"></div>
+              <div>
+                <h4>Data Collection • 2025-11-30</h4>
+                <p>Pending</p>
+              </div>
+            </div>
+            <div class="milestone">
+              <div class="dot"></div>
+              <div>
+                <h4>Implementation & Testing • 2025-12-05</h4>
+                <p>Pending</p>
+              </div>
+            </div>
+            <div class="milestone">
+              <div class="dot"></div>
+              <div>
+                <h4>Documentation & Finalization • 2025-12-12</h4>
+                <p>Pending</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card video-gallery">
+          <h3>Video Gallery</h3>
+          <div class="video-grid">
+            <div>
+              <iframe
+                width="100%"
+                height="200"
+                src="https://www.youtube.com/embed/hI3T_D8TCUk?si=Bh6ET9QcAxc6FXvE"
+                title="YouTube video player"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+                style="border-radius: 10px"
+              ></iframe>
+              <div class="video-caption">Solar Panel Setup Walkthrough</div>
+            </div>
+
+            <div>
+              <iframe
+                width="100%"
+                height="200"
+                src="https://www.youtube.com/embed/9bZkp7q19f0"
+                title="Data Collection Demo"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                style="border-radius: 10px"
+              ></iframe>
+              <div class="video-caption">Data Collection Demo</div>
+            </div>
+
+            <div>
+              <iframe
+                width="100%"
+                height="200"
+                src="https://www.youtube.com/embed/3JZ_D3ELwOQ"
+                title="Simulation Results Overview"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                style="border-radius: 10px"
+              ></iframe>
+              <div class="video-caption">Simulation Results Overview</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer style="text-align: center; margin-top: 40px; color: var(--muted)">
+      &copy; 2024 Thesis Project Dashboard by Jonel S. Vidania, Mico Formanes,
+      Jefferey Andrade, Andrei Buesing, Kristel Dela Cerna
+    </footer>
+  </body>
+</html>
